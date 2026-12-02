@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flash-Recall | Amer Karim</title>
+<style>
+:root{--p:#7c3aed;--bg:#faf5ff;--t:#1f2937;--m:#6b7280}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial;background:var(--bg);color:var(--t)}
+header{padding:14px 22px;background:var(--p);color:#fff;font-weight:700;display:flex;justify-content:space-between}
+main{max-width:760px;margin:20px auto;padding:0 14px}
+.box{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+input,textarea,button{font:inherit;padding:10px;border:1px solid #d1d5db;border-radius:8px;width:100%;margin:4px 0}
+button{background:var(--p);color:#fff;border:0;cursor:pointer;font-weight:600}
+.card{min-height:160px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;cursor:pointer;background:#ede9fe;border-radius:14px;padding:20px}
+.btns{display:flex;gap:8px}.again{background:#dc2626}.good{background:#16a34a}.m{color:var(--m);font-size:14px}
+.stats{display:flex;gap:16px;flex-wrap:wrap}.stats b{font-size:20px}
+</style></head><body>
+<header><span>Amer Karim</span><span>Flash-Recall</span></header>
+<main>
+<div class="box"><div class="stats"><div>Due today<br><b id="due">0</b></div><div>Total<br><b id="tot">0</b></div><div>Mastered<br><b id="mas">0</b></div></div></div>
+<div class="box" id="study"></div>
+<div class="box"><b>Add a card</b><input id="q" placeholder="Question / term"><textarea id="a" rows="2" placeholder="Answer"></textarea><button onclick="add()">Add card</button>
+<button style="background:#6b7280" onclick="seed()">Load sample deck (Physics formulas)</button></div>
+</main>
+<script>
+// Spaced repetition: Leitner boxes 0-4, intervals 0,1,3,7,16 days
+let C=JSON.parse(localStorage.getItem('flash')||'[]'),show=false;const iv=[0,1,3,7,16],DAY=864e5;
+const save=()=>{localStorage.setItem('flash',JSON.stringify(C));render()};
+function add(){const q=document.getElementById('q').value.trim(),a=document.getElementById('a').value.trim();if(!q||!a)return;C.push({q,a,box:0,due:Date.now()});document.getElementById('q').value='';document.getElementById('a').value='';save()}
+function seed(){[['Newton second law','F = m a'],['Kinetic energy','KE = 1/2 m v^2'],['Ohm law','V = I R'],['Power (electric)','P = V I'],['Wave speed','v = f lambda'],['Gravitational force','F = G m1 m2 / r^2'],['Momentum','p = m v'],['Photon energy','E = h f'],['Capacitor energy','U = 1/2 C V^2'],['Time period of pendulum','T = 2 pi sqrt(L/g)']].forEach(([q,a])=>C.push({q,a,box:0,due:Date.now()}));save()}
+function cur(){return C.filter(c=>c.due<=Date.now()).sort((x,y)=>x.due-y.due)[0]}
+function rate(ok){const c=cur();if(!c)return;c.box=ok?Math.min(4,c.box+1):0;c.due=Date.now()+iv[c.box]*DAY;show=false;save()}
+function render(){
+ document.getElementById('due').textContent=C.filter(c=>c.due<=Date.now()).length;document.getElementById('tot').textContent=C.length;document.getElementById('mas').textContent=C.filter(c=>c.box>=4).length;
+ const c=cur(),s=document.getElementById('study');
+ if(!c){s.innerHTML='<p class="m">'+(C.length?'All done for today. Come back tomorrow.':'No cards yet. Add one or load the sample deck.')+'</p>';return}
+ s.innerHTML=`<div class="card" onclick="show=true;render()">${show?c.a:c.q}</div><p class="m">${show?'Answer':'Tap the card to see the answer'} | Box ${c.box+1}/5</p>`+(show?'<div class="btns"><button class="again" onclick="rate(false)">Forgot</button><button class="good" onclick="rate(true)">Got it</button></div>':'')}
+render();
+</script></body></html>
